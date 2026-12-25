@@ -48,6 +48,17 @@ const DAILY_ROTA2 = [
   { game: "etoiles", cfg: () => ({ size: 6 }) },
   { game: "iles", cfg: () => ({ size: 7 }) },
 ];
+// À partir du 1er janvier 2027, les variantes du nonogram s’intercalent dans la rotation (22 jours).
+const DAILY_ROTA3_FROM = Math.round(Date.UTC(2027, 0, 1) / 864e5);
+const DAILY_ROTA3 = [
+  ...DAILY_ROTA2.slice(0, 6),
+  { game: "nonocouleur", cfg: () => ({ size: 10 }) },
+  ...DAILY_ROTA2.slice(6, 12),
+  { game: "mosaique", cfg: () => ({ size: 10 }) },
+  ...DAILY_ROTA2.slice(12, 17),
+  { game: "nonomystere", cfg: () => ({ size: 8 }) },
+  ...DAILY_ROTA2.slice(17),
+];
 
 /* ---------- Dates et hasard reproductible ---------- */
 function dayKey(d) {
@@ -80,7 +91,7 @@ function withSeed(seed, fn) {
 // Le défi d’une date donnée.
 function dailyFor(d) {
   const num = dayNumber(d);
-  const rota = num >= DAILY_ROTA2_FROM ? DAILY_ROTA2 : DAILY_ROTA;
+  const rota = num >= DAILY_ROTA3_FROM ? DAILY_ROTA3 : num >= DAILY_ROTA2_FROM ? DAILY_ROTA2 : DAILY_ROTA;
   const slot = rota[num % rota.length];
   const k = Math.floor(num / rota.length);
   const seed = (num * 2654435761) >>> 0;

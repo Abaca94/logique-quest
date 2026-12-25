@@ -53,6 +53,9 @@ const ICONS = {
   boucle: '<svg viewBox="0 0 24 24"><path d="M4.5 4.5h9v6h6v9h-15z"/><path d="M9 12h.01M15 15h.01M19.5 4.5h.01"/></svg>',
   iles: '<svg viewBox="0 0 24 24"><path d="M2.5 18c1.6-1.3 3.2-1.3 4.8 0s3.2 1.3 4.8 0 3.2-1.3 4.8 0 3.2 1.3 4.6 0"/><path d="M5.5 14.5c.8-4.5 3.6-8 6.5-8s5.7 3.5 6.5 8"/><path d="M11 10.5h.01"/></svg>',
   mines: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
+  nonocouleur: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M4.5 4.5h3v3h-3zM16.5 10.5h3v3h-3z" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M4.6 19.4v-1.6a1.7 1.7 0 0 1 1.7-1.7h1.2v1.6a1.7 1.7 0 0 1-1.7 1.7zM16.6 7.4V5.8a1.7 1.7 0 0 1 1.7-1.7h1.2v1.6a1.7 1.7 0 0 1-1.7 1.7z" fill="currentColor" stroke="none"/></svg>',
+  nonomystere: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 9v12M9 15h12"/><path d="M10.5 10.5h3v3h-3zM16.5 16.5h3v3h-3z" fill="currentColor" stroke="none"/><path d="M2.8 13.2a1.7 1.7 0 1 1 2.4 1.6c-.5.2-.8.6-.8 1.2M4.4 18.4v.1"/><path d="M13.2 3.2a1.7 1.7 0 1 1 2.4 1.6c-.5.2-.8.5-.8.9M14.8 7.4v.1"/></svg>',
+  mosaique: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/><path d="M4.5 4.5h3v3h-3zM16.5 4.5h3v3h-3zM16.5 16.5h3v3h-3zM4.5 10.5h3v3h-3z" fill="currentColor" stroke="none"/><path d="M11 10.8l1.2-.6v3.7"/></svg>',
   shuffle: '<svg viewBox="0 0 24 24"><path d="M3 7h3.5c4 0 6 10 10 10H21M3 17h3.5c1.6 0 2.8-1.5 3.8-3.4M13.7 10.4C14.7 8.5 15.9 7 17.5 7H21"/><path d="M18.5 4.5L21 7l-2.5 2.5M18.5 14.5L21 17l-2.5 2.5"/></svg>',
 };
 
@@ -79,8 +82,9 @@ const LQ = {
 const SAVE_KEY = "logiquequest_v1";
 function defaultState() {
   // levels : étoiles par niveau du parcours · badges : date d’obtention · wins : parties gagnées par jeu
+  // drawings : dessins trouvés au nonogram couleurs (numéro : 1)
   // daily : étoiles du défi du jour par date (AAAA-MM-JJ) · bestDaily : plus longue série de jours
-  return { score: 0, solved: 0, bestStreak: 0, streak: 0, sound: true, best: {}, levels: {}, badges: {}, wins: {}, daily: {}, bestDaily: 0, story: {}, resume: {}, seenRules: {}, bigText: false, played: {}, activity: {}, times: {} };
+  return { score: 0, solved: 0, bestStreak: 0, streak: 0, sound: true, best: {}, levels: {}, badges: {}, wins: {}, daily: {}, bestDaily: 0, story: {}, resume: {}, seenRules: {}, drawings: {}, bigText: false, played: {}, activity: {}, times: {} };
 }
 function loadState() {
   try {
@@ -94,6 +98,7 @@ function loadState() {
     s.story = { ...(raw.story || {}) };
     s.resume = { ...(raw.resume || {}) };
     s.seenRules = { ...(raw.seenRules || {}) };
+    s.drawings = { ...(raw.drawings || {}) };
     s.played = { ...(raw.played || {}) };
     s.activity = { ...(raw.activity || {}) };
     s.times = { ...(raw.times || {}) }; // meilleurs temps, en secondes : { jeu: { "9×9": 185 } }
@@ -198,6 +203,7 @@ function recordFromCfg(game, cfg, stars) {
     case "logique": return cfg.gen ? lgGenRecord(cfg.gen, cfg.expert) : cfg.grid !== undefined ? cfg.grid + 1 : 0;
     case "mots": return cfg.words ? cfg.words.length : WS_COUNT[cfg.size] || 0;
     case "enigmes": return stars > 1 ? (cfg.items || cfg.ids).length : 1; // 2 étoiles : tout est résolu
+    case "nonocouleur": return Math.min(cfg.size, 10); // les dessins sont en 10×10
     default: return cfg.size || 0;
   }
 }
@@ -313,10 +319,10 @@ function showScreen(name) {
   const g = LQ.byId[currentGame];
   let title = SCREEN_TITLES[name];
   if (title === undefined) {
-    if (LQ.level) title = `Niveau ${LQ.level.n}` + (name === "win" ? "" : ` · ${g ? g.title : ""}`);
-    else if (LQ.daily) title = "Défi du jour" + (name === "win" ? "" : ` · ${g ? g.title : ""}`);
-    else if (LQ.story) title = `Épisode ${LQ.story.n}` + (name === "win" ? "" : ` · ${g ? g.title : ""}`);
-    else title = name === "win" ? "Résultat" : (g ? g.title : "");
+    if (LQ.level) title = `Niveau ${LQ.level.n}` + (name === "win" ? "" : ` · ${g ? g.short || g.title : ""}`);
+    else if (LQ.daily) title = "Défi du jour" + (name === "win" ? "" : ` · ${g ? g.short || g.title : ""}`);
+    else if (LQ.story) title = `Épisode ${LQ.story.n}` + (name === "win" ? "" : ` · ${g ? g.short || g.title : ""}`);
+    else title = name === "win" ? "Résultat" : (g ? g.short || g.title : "");
   }
   $("screenTitle").textContent = title;
   if (title) { $("screenTitle").setAttribute("role", "heading"); $("screenTitle").setAttribute("aria-level", "1"); }
@@ -576,7 +582,7 @@ function frList(a) { a = a.map(String); return a.length < 2 ? a.join("") : a.sli
 /* ---------- Clavier (iPad avec clavier, accessibilité) ----------
    Les cases des grilles deviennent atteignables avec Tab et se jouent avec
    Entrée ou Espace ; les chiffres et la touche Effacer passent par le pavé. */
-const KB_CELLS = ".sudoku-cell, .kk-cell, .ft-cell, .mem-card, .tile, .lgc, .hs-isl, .cg-cell, .et-cell, .il-cell, .mn-cell, .bc-hit";
+const KB_CELLS = ".sudoku-cell, .kk-cell, .ft-cell, .mem-card, .tile, .lgc, .hs-isl, .cg-cell, .et-cell, .il-cell, .mn-cell, .bc-hit, .nv-cell";
 function kbLabel(el) {
   if (el.dataset && el.dataset.label) return el.dataset.label;
   const v = el.classList.contains("mem-card") ? "" : (el.querySelector(".notes") ? "" : el.textContent.trim());

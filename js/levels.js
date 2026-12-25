@@ -13,9 +13,10 @@ const CHAPTERS = [
   { name: "Virtuose", roman: "V", need: 95 },
   { name: "Nouveaux horizons", roman: "VI", need: 115 },
   { name: "Terres inconnues", roman: "VII", need: 140 },
+  { name: "Cabinet d’images", roman: "VIII", need: 165 },
 ];
 
-// 10 niveaux par chapitre, dans l’ordre (70 niveaux en 7 chapitres).
+// 10 niveaux par chapitre, dans l’ordre (80 niveaux en 8 chapitres).
 const LEVELS = [
   // Chapitre I
   { game: "enigmes", cfg: { ids: [0, 2, 4] } },
@@ -94,6 +95,17 @@ const LEVELS = [
   { game: "etoiles", cfg: { size: 6 } },
   { game: "iles", cfg: { size: 7 } },
   { game: "boucle", cfg: { size: 6 } },
+  // Chapitre VIII : les variantes du nonogram (size 99 : dessin imposé, voir NC_DRAWINGS)
+  { game: "mosaique", cfg: { size: 6 } },
+  { game: "nonocouleur", cfg: { size: 5 } },
+  { game: "nonomystere", cfg: { size: 5 } },
+  { game: "mosaique", cfg: { size: 8 } },
+  { game: "nonocouleur", cfg: { size: 99, img: 0 } },
+  { game: "nonomystere", cfg: { size: 8 } },
+  { game: "nonocouleur", cfg: { size: 10 } },
+  { game: "mosaique", cfg: { size: 10 } },
+  { game: "nonomystere", cfg: { size: 10 } },
+  { game: "nonocouleur", cfg: { size: 99, img: 9 } },
 ];
 const PER_CHAPTER = 10;
 const MAX_STARS = LEVELS.length * 3;
@@ -173,6 +185,8 @@ const BADGES = [
   { id: "chap5", name: "Chapitre V", desc: "Valider les 10 niveaux du chapitre V", test: () => chapterDone(4) },
   { id: "chap6", name: "Chapitre VI", desc: "Valider les 10 niveaux du chapitre VI", test: () => chapterDone(5) },
   { id: "chap7", name: "Chapitre VII", desc: "Valider les 10 niveaux du chapitre VII", test: () => chapterDone(6) },
+  { id: "chap8", name: "Chapitre VIII", desc: "Valider les 10 niveaux du chapitre VIII", test: () => chapterDone(7) },
+  { id: "drawings", name: "Collectionneur", desc: `Révéler les ${NC_DRAWINGS.length} dessins du nonogram couleurs`, test: () => NC_DRAWINGS.every((_, i) => state.drawings[i]) },
   { id: "chapperfect", name: "Perfectionniste", desc: "3 étoiles sur tous les niveaux d’un chapitre", test: () => CHAPTERS.some((_, c) => chapterStars(c) === PER_CHAPTER * 3) },
   { id: "allstars", name: "Grand maître", desc: `Réunir les ${MAX_STARS} étoiles du parcours`, test: () => totalStars() >= MAX_STARS },
   { id: "poly", name: "Touche-à-tout", desc: `Gagner une partie dans chacun des ${LQ.games.length} jeux`, test: () => LQ.games.every(g => (state.wins[g.id] || 0) > 0) },
