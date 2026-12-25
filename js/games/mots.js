@@ -12,6 +12,7 @@ let wsS = 8, wsG = [], wsList = [], wsFound = new Set(), wsStart = null;
 function setMots(s) { wsS = s; initMots(); }
 // Objectifs en secondes : [3 étoiles, 2 étoiles]
 const WS_TIME = { 8: [60, 120], 10: [120, 240], 12: [180, 360] };
+const WS_COUNT = { 8: 5, 10: 8, 12: 10 }; // nombre de mots par taille de grille
 let wsSeconds = 0;
 // cfg (mode parcours) : { size: 8 | 10 | 12 }
 function initMots(cfg) {
@@ -27,7 +28,7 @@ function initMots(cfg) {
   setActiveChips("mots", wsS);
   wsFound = new Set(); wsStart = null;
   // cfg.words : liste imposée (histoire), tous les mots sont à trouver
-  const nWords = cfg && cfg.words ? cfg.words.length : { 8: 5, 10: 8, 12: 10 }[wsS];
+  const nWords = cfg && cfg.words ? cfg.words.length : WS_COUNT[wsS];
   const fits = (cfg && cfg.words ? cfg.words : WS_WORDS).filter(w => w.length <= wsS);
   let placed = false, guard = 0;
   while (!placed && guard++ < 60) {
@@ -129,10 +130,11 @@ function wsCheck() {
   hit.cells.forEach(([r, c]) => document.querySelector(`#ws-board .ws-cell[data-r="${r}"][data-c="${c}"]`)?.classList.add("found"));
   renderWsWords();
   addPoints(8);
-  if (!levelCfg()) setBest("mots", wsFound.size);
+  setBest("mots", wsFound.size);
   sfx("good");
   if (wsFound.size === wsList.length) {
     state.solved++;
+    recordTime("mots", `${wsS}×${wsS}`, 0, wsSeconds);
     addPoints(30);
     toast("Grille terminée : +30 points de bonus");
     stopTimers();

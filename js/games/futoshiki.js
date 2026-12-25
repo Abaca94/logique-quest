@@ -310,7 +310,7 @@ function checkFutoshiki() {
   resumeClear("futoshiki");
   const pts = FT_PTS[ftN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("futoshiki", ftN);
+  setBest("futoshiki", ftN, ftHints);
   save();
   const stars = ftErrors === 0 && !ftHints ? 3 : ftErrors <= 1 && ftHints <= 2 ? 2 : 1;
   later(() => winGame("Futoshiki résolu", `Grille ${ftN}×${ftN} terminée${ftErrors ? ` après ${ftErrors} essai${ftErrors > 1 ? "s" : ""} raté${ftErrors > 1 ? "s" : ""}` : " sans faute"}${ftHints ? `, avec ${ftHints} indice${ftHints > 1 ? "s" : ""}` : ""}. +${pts} points`, pts, stars), 500);

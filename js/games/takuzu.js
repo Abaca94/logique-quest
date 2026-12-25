@@ -279,7 +279,7 @@ function checkTakuzu() {
   resumeClear("takuzu");
   const pts = TZ_PTS[n];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("takuzu", n);
+  setBest("takuzu", n, tzHints);
   save();
   const stars = !tzHints ? 3 : tzHints <= 2 ? 2 : 1;
   later(() => winGame("Takuzu résolu", `Grille ${n}×${n} terminée ${tzHints ? `avec ${tzHints} indice${tzHints > 1 ? "s" : ""}` : "sans indice"}. +${pts} points`, pts, stars), 500);

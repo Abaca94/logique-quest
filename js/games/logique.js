@@ -99,6 +99,8 @@ function initLogic(cfg) {
   renderLogicChips();
   renderLogic();
 }
+// Record d’une grille générée : au-dessus des grilles numérotées. 104 à 106 selon la taille, 107 pour l’expert.
+function lgGenRecord(n, expert) { return 100 + n + (expert ? 1 : 0); }
 function selectLogic(i) {
   navToken++;
   lgIdx = i;
@@ -233,7 +235,7 @@ function checkLogic() {
     const gen = !!P.generated;
     const pts = gen ? ({ 4: 50, 5: 80, 6: 120 }[n] || 80) + (P.expert ? 40 : 0) : 40 + lgIdx * 10;
     addPoints(pts); state.solved++;
-    if (!levelCfg() && !gen) setBest("logique", lgIdx + 1);
+    if (!(levelCfg() && levelCfg().puzzle)) setBest("logique", gen ? lgGenRecord(n, P.expert) : lgIdx + 1, gen ? 0 : undefined);
     save(); sfx("good");
     fb.className = "feedback show ok";
     fb.innerHTML = `<b>Déductions exactes.</b> +${pts} points`;
@@ -264,7 +266,7 @@ LQ.register({
   title: "Déduction",
   desc: "Qui fait quoi ? Tableaux croisés",
   hue: "#c79bf2",
-  recordLabel: v => `Record : grille ${v}`,
+  recordLabel: v => v > 100 ? (v === 107 ? "Record : 6×6 expert" : `Record : ${v - 100}×${v - 100} générée`) : `Record : grille ${v}`,
   init: initLogic,
   levelInfo: cfg => ({
     what: cfg.gen ? `Une grille de déduction ${cfg.gen}×${cfg.gen} inédite${cfg.expert ? ", niveau expert (aucun indice direct)" : ", tirée au hasard"}` : (cfg.puzzle || LOGIC_PL[cfg.grid]).story.replace(/<[^>]+>/g, ""),

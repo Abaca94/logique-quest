@@ -55,7 +55,7 @@ function dailyShareText(key) {
 function shareDaily(key) { shareText(dailyShareText(key || dayKey(new Date())), "Défi du jour"); }
 
 /* ---------- Transfert de progression ---------- */
-const TRANSFER_KEYS = ["score", "solved", "bestStreak", "best", "levels", "badges", "wins", "played", "daily", "bestDaily", "story", "activity", "seenRules"];
+const TRANSFER_KEYS = ["score", "solved", "bestStreak", "best", "levels", "badges", "wins", "played", "daily", "bestDaily", "story", "activity", "seenRules", "times"];
 
 function b64urlFromBytes(bytes) {
   let s = "";
@@ -106,6 +106,11 @@ function mergeProgress(src) {
     if (/^\d{4}-\d\d-\d\d$/.test(d) && (!state.badges[k] || d < state.badges[k])) state.badges[k] = d;
   }
   for (const k in src.seenRules || {}) state.seenRules[k] = true;
+  for (const g in src.times || {}) for (const k in src.times[g]) { // meilleur temps : le plus court
+    const t = num(src.times[g][k]), cur = (state.times[g] || {})[k];
+    if (t > 0 && !(cur <= t)) state.times[g] = { ...state.times[g], [k]: t };
+  }
+  restoreRecords();
 }
 
 let transferCode = "";
@@ -188,7 +193,8 @@ function renderStats() {
     const w = state.wins[g.id] || 0, p = Math.max(state.played[g.id] || 0, w);
     const lv = LEVELS.map((l, i) => (l.game === g.id ? i + 1 : 0)).filter(Boolean);
     const lvStars = lv.reduce((s, n) => s + levelStars(n), 0);
-    const rec = state.best[g.id] ? (g.recordLabel ? g.recordLabel(state.best[g.id]) : "Record " + state.best[g.id]) : "Pas encore de record en jeu libre";
+    const tm = timesText(g), base = state.best[g.id] ? "Record : " + recordLabelOf(g, state.best[g.id]) : "Pas encore de record";
+    const rec = timeList(g.id).length ? `${base} · ${tm}` : base;
     const rate = p ? Math.round(w / p * 100) : 0;
     return `<div class="gstat" style="--hue:${g.hue}">
       <span class="w-ico">${ICONS[g.id]}</span>

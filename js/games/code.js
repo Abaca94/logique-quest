@@ -106,7 +106,7 @@ function submitCode() {
   if (won) {
     const pts = M.pts;
     addPoints(pts); state.solved++;
-    if (!levelCfg()) setBest("code", csMode);
+    setBest("code", csMode, csHints);
     save();
     // Chaque indice compte comme un essai de plus pour les étoiles
     const eff = n + csHints;

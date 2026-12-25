@@ -43,7 +43,7 @@ dans la nuit du 27 au 28 janvier 1505, sa reconstruction achevée en 1508, les a
 - **Changer d’appareil** (Profil) : « Envoyer ma progression » produit un code à transmettre par AirDrop, Messages ou Notes ;
   sur l’autre appareil, « Récupérer une progression » le lit et **fusionne** : on garde le meilleur des deux, rien n’est effacé.
 - **Statistiques** (Profil) : activité des 12 dernières semaines (jours joués, défis réussis), taux de parties gagnées,
-  et un bilan par jeu (parties gagnées, record en jeu libre, étoiles du parcours).
+  et un bilan par jeu (parties gagnées, record, étoiles du parcours).
 
 ## Jeux libres (14)
 Chaque jeu reste jouable seul, avec le choix de la difficulté.

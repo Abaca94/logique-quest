@@ -155,7 +155,8 @@ function clickTaquin(i) {
     resumeClear("taquin");
     const pts = Math.max(20, Math.round(tqSize * 60 - Math.min(tqMoves, tqSize * tqSize * 10) * .5 - tqSeconds * .4));
     addPoints(pts); state.solved++;
-    if (!levelCfg()) setBest("taquin", pts);
+    setBest("taquin", pts);
+    recordTime("taquin", `${tqSize}×${tqSize}`, tqHints, tqSeconds);
     save();
     const [g3, g2] = TQ_GOALS[tqSize];
     const stars = tqMoves <= g3 && !tqHints ? 3 : tqMoves <= g2 ? 2 : 1;
