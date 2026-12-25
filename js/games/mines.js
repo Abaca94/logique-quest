@@ -245,7 +245,7 @@ function checkMines() {
   renderMines();
   const pts = MN_CFG[mnN].pts;
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("mines", mnN);
+  setBest("mines", mnN, mnHints + mnErrors);
   save();
   const stars = !mnHints && !mnErrors ? 3 : mnHints <= 2 && mnErrors <= 1 ? 2 : 1;
   later(() => winGame("Terrain déminé", `Grille ${mnN}×${mnN} terminée${mnHints ? `, avec ${mnHints} indice${mnHints > 1 ? "s" : ""}` : " sans indice"}${mnErrors ? `, ${mnErrors} mine${mnErrors > 1 ? "s" : ""} touchée${mnErrors > 1 ? "s" : ""}` : ""}. +${pts} points`, pts, stars), 600);
@@ -254,6 +254,7 @@ function checkMines() {
 LQ.register({
   id: "mines",
   title: "Démineur",
+  timeRule: "Le record de temps se joue sans indice et sans toucher de mine.",
   desc: "Sans hasard : chaque mine se déduit",
   hue: "#e88f7f",
   recordLabel: v => `Record : ${v}×${v}`,

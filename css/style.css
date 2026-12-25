@@ -1051,3 +1051,13 @@ body { font-variant-numeric: lining-nums; }
 
 /* Performances : le pied de l’accueil attend que les cartes soient construites (évite un décalage de mise en page) */
 body:not(.ready) .home-foot { visibility: hidden; }
+
+/* Records : carte du jeu, haut de l’écran de jeu, fin de partie */
+.menu-card .rec { font-size: 13px; line-height: 1.3; }
+.menu-card .rec:not(:empty) { display: flex; align-items: center; gap: 5px; }
+.menu-card .rec svg, .game-rec svg { width: 15px; height: 15px; flex: none; }
+.game-rec { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--accent); line-height: 1.35; }
+.game-rec.none { color: var(--muted); font-weight: 400; }
+.rec-note svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.win-notes .rec-note.new { border-color: var(--accent); background: var(--accent-soft); }
+.rec-note span { text-align: left; line-height: 1.45; }

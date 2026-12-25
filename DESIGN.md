@@ -69,6 +69,11 @@ Garamond dessine par défaut des chiffres elzéviriens (de hauteurs variables). 
 - Un message d'erreur dit ce qui ne va pas et comment corriger : « Les cases en rouge sont fausses : corrigez-les puis vérifiez à nouveau ».
 - Les énigmes ont une seule réponse possible. Les questions ne passent jamais seules à la suivante.
 
+## Records et temps
+
+- Un jeu appelle `setBest(id, valeur, indices)` à la victoire, dans tous les modes, avant `winGame`. Avec `indices`, le temps est chronométré et le meilleur temps sans indice est gardé par taille ou niveau. `recordLabel` renvoie « Record : … ».
+- Le record s'affiche alors tout seul sur la carte du jeu, en haut de son écran, à la fin de la partie et dans le profil.
+
 ## Accessibilité
 
 - Contraste du texte ≥ 4,5:1 (vérifié avec axe-core en v9.5).

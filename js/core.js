@@ -23,6 +23,7 @@ const ICONS = {
   book: '<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5V20"/></svg>',
   chevL: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   chevR: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>',
   trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
   soundOn: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -69,7 +70,7 @@ const LQ = {
       const sec = document.createElement("section");
       sec.className = "screen";
       sec.id = "screen-" + game.id;
-      sec.innerHTML = game.screen;
+      sec.innerHTML = `<p class="game-rec" id="grec-${game.id}"></p>` + game.screen;
       $("screen-win").before(sec);
     }
     if (game.setup) game.setup();
@@ -83,7 +84,7 @@ function defaultState() {
   // levels : étoiles par niveau du parcours · badges : date d’obtention · wins : parties gagnées par jeu
   // drawings : dessins trouvés au nonogram couleurs (numéro : 1)
   // daily : étoiles du défi du jour par date (AAAA-MM-JJ) · bestDaily : plus longue série de jours
-  return { score: 0, solved: 0, bestStreak: 0, streak: 0, sound: true, best: {}, levels: {}, badges: {}, wins: {}, daily: {}, bestDaily: 0, story: {}, resume: {}, seenRules: {}, drawings: {}, bigText: false, played: {}, activity: {} };
+  return { score: 0, solved: 0, bestStreak: 0, streak: 0, sound: true, best: {}, levels: {}, badges: {}, wins: {}, daily: {}, bestDaily: 0, story: {}, resume: {}, seenRules: {}, drawings: {}, bigText: false, played: {}, activity: {}, times: {} };
 }
 function loadState() {
   try {
@@ -100,6 +101,7 @@ function loadState() {
     s.drawings = { ...(raw.drawings || {}) };
     s.played = { ...(raw.played || {}) };
     s.activity = { ...(raw.activity || {}) };
+    s.times = { ...(raw.times || {}) }; // meilleurs temps, en secondes : { jeu: { "9×9": 185 } }
     return s;
   } catch (e) { return defaultState(); }
 }
@@ -109,8 +111,116 @@ function save() {
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* stockage indisponible : on joue sans sauvegarde */ }
   refreshHUD();
 }
-function setBest(game, value) {
-  state.best[game] = Math.max(state.best[game] || 0, value);
+/* ---------- Records ----------
+   Un record par jeu, quel que soit le mode (jeu libre, parcours, défi du jour, histoire).
+   Affiché sur la carte du jeu, en haut de son écran, à la fin d’une partie et dans le profil. */
+let recordBeaten = null; // jeu dont le record vient d’être battu, annoncé par winGame()
+// hints (nombre d’indices pris) : à fournir par les jeux chronométrés, avec secs s’ils ont leur propre chrono.
+function setBest(game, value, hints, secs) {
+  if (hints !== undefined) recordTime(game, recordLabelOf(LQ.byId[game], value), hints, secs);
+  if (!(value > (state.best[game] || 0))) return;
+  state.best[game] = value;
+  recordBeaten = game;
+  save();
+}
+function recordLabelOf(g, v) { return (g.recordLabel ? g.recordLabel(v) : String(v)).replace(/^Record : /, ""); }
+// Texte du record (« Record : 9×9 en 3 min 05 s »), ou "" s’il n’y en a pas encore.
+function recordText(g) {
+  const v = state.best[g.id], times = timeList(g.id);
+  if (!v) return "";
+  const label = recordLabelOf(g, v), same = times.find(([k]) => k === label), t = same || times[times.length - 1];
+  return "Record : " + (same ? "" : label + (t ? " · " : "")) + (t ? timeText(t) : "");
+}
+// Tous les meilleurs temps d’un jeu, ou à défaut son record.
+function timesText(g) {
+  const l = timeList(g.id);
+  return l.length ? `Meilleur${l.length > 1 ? "s" : ""} temps : ${l.map(timeText).join(" · ")}` : recordText(g);
+}
+
+/* ---------- Temps de jeu ----------
+   Un seul chrono pour tous les jeux. Il repart à zéro à chaque nouvelle partie (navToken change),
+   s’arrête quand l’app est en arrière-plan ou qu’une fenêtre est ouverte, et suit les parties reprises. */
+let clock = { tok: -1, secs: 0, ctx: null }; // secs : null si le temps déjà passé est inconnu
+let clockAt = Date.now();
+let lastTime = null; // temps de la partie qui vient de finir : { game, key, secs, hints, beaten }
+function clockNow() {
+  const now = Date.now(), dt = now - clockAt;
+  clockAt = now;
+  if (clock.tok !== navToken) clock = { tok: navToken, secs: 0, ctx: null };
+  // Un écart de plus de 3 s veut dire que l’app dormait : on ne le compte pas.
+  else if (clock.secs !== null && dt < 3000 && currentScreen === currentGame && !document.hidden && !document.querySelector(".modal.show")) clock.secs += dt / 1000;
+  return clock.secs === null ? null : Math.max(1, Math.round(clock.secs));
+}
+setInterval(() => clockNow(), 1000);
+// Garde le chrono avec la partie en cours quand on la quitte.
+function clockPersist() {
+  const secs = clockNow(), r = state.resume[currentGame];
+  if (r && clock.ctx && r.ctx === clock.ctx) { r.t = secs; save(); }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) clockPersist(); });
+function formatTime(s) {
+  const p = n => String(n).padStart(2, "0");
+  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${p(s % 60)} s` : `${Math.floor(s / 3600)} h ${p(Math.floor(s % 3600 / 60))} min`;
+}
+function timeText([key, secs]) { return `${key} en ${formatTime(secs)}`.replace(/ /g, "\u00a0"); } // insécable
+// Du plus facile au plus difficile
+function timeList(game) {
+  const rank = k => (parseInt(k, 10) || ["facile", "moyen", "difficile"].findIndex(w => k.includes(w))) + (k.includes("expert") ? .5 : 0);
+  return Object.entries(state.times[game] || {}).sort((a, b) => rank(a[0]) - rank(b[0]));
+}
+// Fin d’une partie chronométrée. Le record de temps ne compte que sans indice.
+function recordTime(game, key, hints, secs) {
+  if (secs === undefined) secs = clockNow();
+  if (secs === null) return;
+  secs = Math.max(1, secs);
+  const best = (state.times[game] || {})[key], beaten = !hints && !(best <= secs);
+  if (beaten) { state.times[game] = { ...state.times[game], [key]: secs }; save(); }
+  lastTime = { game, key, secs, hints, beaten };
+}
+// Messages de l’écran de fin : record battu, temps mis, record à battre.
+function recordNotes(g, secs) {
+  const t = lastTime && lastTime.game === g.id ? lastTime : null, sizeBeaten = recordBeaten === g.id;
+  recordBeaten = null; lastTime = null;
+  const note = (html, isNew) => `<div class="note rec-note${isNew ? " new" : ""}">${isNew ? ICONS.trophy : ICONS.clock}<span>${html}</span></div>`;
+  const out = [];
+  if (t && t.beaten) out.push(note(`<b>Nouveau record !</b> ${escapeHtml(timeText([t.key, t.secs]))}`, true));
+  else {
+    if (sizeBeaten) out.push(note(`<b>Nouveau record !</b> ${escapeHtml(recordLabelOf(g, state.best[g.id]))}`, true));
+    const best = t && (state.times[g.id] || {})[t.key], s = t ? t.secs : secs;
+    if (s !== null) out.push(note(`<b>Temps : ${formatTime(s)}</b>`
+      + (best ? `<br>Record ${escapeHtml(t.key)} : ${formatTime(best)}` : "")
+      + (t && t.hints ? `<br>${g.timeRule || "Le record de temps se joue sans indice."}` : "")));
+  }
+  return out;
+}
+// Record prouvé par une épreuve réussie (étoiles déjà gagnées). 0 si les étoiles ne suffisent pas à le connaître.
+function recordFromCfg(game, cfg, stars) {
+  switch (game) {
+    case "taquin": case "memoire": case "vf": return 0; // dépend du détail de la partie
+    case "sudoku": return SUD_PTS[cfg.size] || 0;
+    case "code": return cfg.mode || 0;
+    case "sequences": return cfg.diff + 1;
+    case "logique": return cfg.gen ? lgGenRecord(cfg.gen, cfg.expert) : cfg.grid !== undefined ? cfg.grid + 1 : 0;
+    case "mots": return cfg.words ? cfg.words.length : WS_COUNT[cfg.size] || 0;
+    case "enigmes": return stars > 1 ? (cfg.items || cfg.ids).length : 1; // 2 étoiles : tout est résolu
+    case "nonocouleur": return Math.min(cfg.size, 10); // les dessins sont en 10×10
+    default: return cfg.size || 0;
+  }
+}
+// Avant la v10.1, seules les parties libres comptaient : on retrouve les records
+// des niveaux, défis du jour et épisodes déjà réussis. Sans effet si on la relance.
+function restoreRecords() {
+  const add = (game, cfg, stars) => {
+    if (!(stars > 0) || !LQ.byId[game]) return;
+    state.best[game] = Math.max(state.best[game] || 0, recordFromCfg(game, cfg, stars));
+  };
+  LEVELS.forEach((l, i) => add(l.game, l.cfg, levelStars(i + 1)));
+  STORIES.forEach((t, s) => t.episodes.forEach((ep, i) => add(ep.game, ep.cfg, storyStars(i + 1, s))));
+  for (const k in state.daily) {
+    if (!(state.daily[k] > 0) || !/^\d{4}-\d\d-\d\d$/.test(k)) continue;
+    const t = dailyFor(keyToDate(k));
+    add(t.game, t.cfg, state.daily[k]);
+  }
 }
 function refreshHUD() {
   $("hudScore").textContent = state.score;
@@ -121,8 +231,12 @@ function refreshHUD() {
   $("stat-best").textContent = state.bestStreak;
   $("soundBtn").innerHTML = state.sound === false ? ICONS.soundOff : ICONS.soundOn;
   for (const g of LQ.games) {
-    const el = $("rec-" + g.id);
-    if (el) el.textContent = state.best[g.id] ? (g.recordLabel ? g.recordLabel(state.best[g.id]) : "Record " + state.best[g.id]) : "";
+    const text = recordText(g), all = timesText(g), card = $("rec-" + g.id), line = $("grec-" + g.id);
+    if (card) card.innerHTML = text ? ICONS.trophy + `<span>${escapeHtml(text)}</span>` : "";
+    if (line) {
+      line.innerHTML = ICONS.trophy + `<span>${escapeHtml(all || "Pas encore de record")}</span>`;
+      line.classList.toggle("none", !text);
+    }
   }
 }
 function addPoints(n) {
@@ -216,7 +330,7 @@ function showScreen(name) {
   document.body.classList.toggle("in-level", !!(LQ.level || LQ.daily || LQ.story) && name !== "win");
   window.scrollTo(0, 0);
 }
-function leaveGame() { navToken++; stopTimers(); }
+function leaveGame() { clockPersist(); navToken++; stopTimers(); }
 function goHome() {
   leaveGame();
   currentGame = "home";
@@ -245,6 +359,7 @@ function launchGame(id) {
   const g = LQ.byId[id];
   if (!g) return;
   leaveGame();
+  recordBeaten = null; lastTime = null;
   sfx("tick");
   currentGame = id;
   showScreen(id);
@@ -265,10 +380,14 @@ function playCtx(extra) {
   const m = LQ.level ? "L" + LQ.level.n : LQ.daily ? "D" + LQ.daily.key : LQ.story ? "S" + (LQ.story.s ? LQ.story.s + "." : "") + LQ.story.n : "F";
   return m + ":" + extra;
 }
-function resumeSave(game, ctx, data) { state.resume[game] = { ctx, data }; save(); }
+function resumeSave(game, ctx, data) { const t = clockNow(); clock.ctx = ctx; state.resume[game] = { ctx, data, t }; save(); }
 function resumeTake(game, ctx) {
   const r = state.resume[game];
   if (!r || r.ctx !== ctx) return null;
+  clockNow();
+  // Parties commencées avant la v10.1 : temps inconnu, sauf si le jeu avait son propre chrono
+  clock.secs = typeof r.t === "number" ? r.t : r.t === undefined && r.data.seconds !== undefined ? r.data.seconds : null;
+  clock.ctx = ctx;
   later(() => toast("Partie reprise là où vous l’aviez laissée"), 150);
   return r.data;
 }
@@ -309,6 +428,7 @@ function starsHtml(n, total = 3) {
 
 // Fin de partie. stars : 0 (échec) à 3 ; sans valeur, elles dépendent des points.
 function winGame(title, sub, pts, stars) {
+  const secs = clockNow();
   leaveGame();
   const g = LQ.byId[currentGame];
   const n = stars === undefined ? Math.max(1, Math.min(3, Math.round(pts / 80))) : stars;
@@ -319,6 +439,7 @@ function winGame(title, sub, pts, stars) {
   if (LQ.daily) notes.push(...recordDaily(LQ.daily.key, n));
   if (LQ.story) notes.push(...recordStory(LQ.story.n, n));
   const badges = checkBadges();
+  const records = g ? recordNotes(g, secs) : [];
   save();
   sfx(n > 0 ? "win" : "bad");
   $("win-icon").innerHTML = (g && ICONS[g.id]) || ICONS.trophy;
@@ -328,6 +449,7 @@ function winGame(title, sub, pts, stars) {
     : sub + (LQ.level ? " Il faut au moins une étoile pour valider le niveau." : LQ.daily ? " Il faut au moins une étoile pour réussir le défi." : " Il faut au moins une étoile pour poursuivre l’histoire.");
   $("win-stars").innerHTML = starsHtml(n);
   $("win-notes").innerHTML = [
+    ...records,
     ...notes.map(t => `<div class="note">${t}</div>`),
     ...badges.map(b => `<div class="note badge-note">${ICONS.medal} Badge obtenu : <b>${b.name}</b></div>`),
   ].join("");

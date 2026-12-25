@@ -366,7 +366,7 @@ function checkKakuro() {
   resumeClear("kakuro");
   const pts = KK_PTS[kkN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("kakuro", kkN);
+  setBest("kakuro", kkN, kkHints);
   save();
   const stars = kkErrors === 0 && !kkHints ? 3 : kkErrors <= 1 ? 2 : 1;
   winGame("Kakuro résolu", `Grille ${kkN}×${kkN} terminée${kkErrors ? ` après ${kkErrors} vérification${kkErrors > 1 ? "s" : ""} ratée${kkErrors > 1 ? "s" : ""}` : " sans faute"}${kkHints ? `, avec ${kkHints} indice${kkHints > 1 ? "s" : ""}` : ""}. +${pts} points`, pts, stars);

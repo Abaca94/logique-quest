@@ -88,6 +88,7 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 
 renderMenu();
 applyTextSize();
+restoreRecords();
 checkBadges(); // attribue sans bruit les badges déjà mérités (progression existante)
 save();
 renderHome();

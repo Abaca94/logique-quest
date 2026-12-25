@@ -309,7 +309,7 @@ function checkIles() {
   ilCells = ilSol.slice(); renderIles();
   const pts = IL_PTS[ilN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("iles", ilN);
+  setBest("iles", ilN, ilHints);
   save();
   const stars = !ilHints && !ilErrors ? 3 : ilHints <= 2 && ilErrors <= 1 ? 2 : 1;
   later(() => winGame("Lagune dessinée", `Grille ${ilN}×${ilN} terminée${ilHints ? `, avec ${ilHints} indice${ilHints > 1 ? "s" : ""}` : " sans indice"}. +${pts} points`, pts, stars), 600);

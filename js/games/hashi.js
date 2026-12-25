@@ -257,7 +257,7 @@ function checkHashi() {
   resumeClear("hashi");
   const pts = HS_PTS[hsN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("hashi", hsN);
+  setBest("hashi", hsN, hsHints);
   save();
   const stars = !hsHints && !hsErrors ? 3 : hsHints <= 2 && hsErrors <= 1 ? 2 : 1;
   later(() => winGame("Archipel relié", `${hsIsl.length} îles reliées${hsHints ? `, avec ${hsHints} indice${hsHints > 1 ? "s" : ""}` : " sans indice"}. +${pts} points`, pts, stars), 600);

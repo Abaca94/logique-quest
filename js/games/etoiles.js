@@ -418,7 +418,7 @@ function checkEtoiles() {
   etCells = etCells.map(v => v === 2 ? 2 : 1); renderEtoiles();
   const pts = ET_PTS[etN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("etoiles", etN);
+  setBest("etoiles", etN, etHints);
   save();
   const stars3 = !etHints && !etErrors ? 3 : etHints <= 2 && etErrors <= 1 ? 2 : 1;
   later(() => winGame("Ciel étoilé", `Grille ${etN}×${etN} terminée${etHints ? `, avec ${etHints} indice${etHints > 1 ? "s" : ""}` : " sans indice"}. +${pts} points`, pts, stars3), 600);

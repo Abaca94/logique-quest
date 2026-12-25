@@ -149,14 +149,14 @@ const NC_DRAWINGS = [
   ["un cœur", ".RRR..RRR.|RJJRRRRRRR|RJRRRRRRRR|RRRRRRRRRR|RRRRRRRRRR|.RRRRRRRR.|..RRRRRR..|...RRRR...|....RR....|.........."],
   ["une tulipe", "..RR..RR..|..RRRRRR..|..RRJJRR..|..RRJJRR..|...RRRR...|....VV....|VV..VV..VV|.VV.VV.VV.|..VVVVVV..|....VV...."],
   ["un poisson", "...RRR....|..JJJJJ...|.JJJJJJJ.R|JJVJJJJJRR|JJJJJJJJRR|.JJJJJJJ.R|..JJJJJ...|...RR.....|V........V|VV.VV..VVV"],
-  ["des cerises", ".....VVVV.|....VVVVVV|....V.V...|...V...V..|..V....V..|.RRR..RRR.|RJRR..RJRR|RRRR..RRRR|RRRR..RRRR|.RR....RR."],
+  ["des cerises", ".....VVVV.|....VVVVVV|....VVV...|...VV.VV..|..VV...VV.|.RRR...RR.|RJRRR.RJRR|RRRRR.RRRR|RRRRR.RRRR|.RRR...RR."],
   ["un cactus", "....RR....|...VVVV...|...VVVV.V.|V..VVVV.V.|V..VVVVVV.|VVVVVVV...|...VVVV...|..RRRRRR..|..RJJJJR..|...RRRR..."],
   ["une montgolfière", "...RRRR...|..RJJJJR..|.RRJJJJRR.|.RRJJJJRR.|.RRJJJJRR.|..RJJJJR..|...RRRR...|...J..J...|...JJJJ...|...JJJJ..."],
   ["un canard", "...JJJ....|..JJVJJ...|RRJJJJJ...|RR.JJJJ..J|....JJJJJJ|..JJJJJJJJ|.JJJJJJJJJ|.JJJJJJJJ.|..JJJJJJ..|VVVVVVVVVV"],
   ["un cornet de glace", "....RR....|...VVVV...|..VVVVVV..|..VVVVVV..|.RRRRRRRR.|.RRRRRRRR.|..JJJJJJ..|...JJJJ...|...JJJJ...|....JJ...."],
   ["une fusée", "....RR....|...RRRR...|...JJJJ...|...JVVJ...|...JVVJ...|...JJJJ...|..RJJJJR..|.RRJJJJRR.|.RR.RR.RR.|....JJ...."],
   ["un papillon", "RRR.VV.RRR|RRRRVVRRRR|RJJRVVRJJR|RJJRVVRJJR|RRRRVVRRRR|..RRVVRR..|.RRRVVRRR.|.RRRVVRRR.|..RR..RR..|.........."],
-  ["une fraise", "..V.VV.V..|...VVVV...|.RRRVVRRR.|RRRRRRRRRR|RRJRRRRJRR|RRRRRRRRRR|.RRRJJRRR.|..RRRRRR..|...RRRR...|....RR...."],
+  ["une fraise", "..V.VV.V..|...VVVV...|.RRRVVRRR.|RRRRRRRRRR|RJRRRJRRRR|RRRRRRRRJR|.RRJRRRRR.|..RRRRJR..|...RRRR...|....RR...."],
   ["un phare", "....RR....|...JJJJ...|JJ.JJJJ.JJ|...JJJJ...|...RRRR...|...RRRR...|..JJJJJJ..|..RRRRRR..|..RRRRRR..|VVVVVVVVVV"],
 ];
 function ncDrawing(img) {
@@ -355,7 +355,7 @@ function nvGame(V) {
     sfx("tick");
     apply(i);
   }
-  function end() { if (!drag) return; drag = null; refresh(); keep(); check(); }
+  function end() { if (!drag) return; drag = null; setTimeout(() => { touched = false; }, 400); refresh(); keep(); check(); }
   function check() {
     if (done || cells.some((v, i) => (v === NV_X ? 0 : v) !== want(i))) return;
     done = true;
@@ -444,7 +444,7 @@ const NC_GAME = nvGame({
   reason: (p, cur) => nvNonoReason(p, cur, "nonocouleur"),
   pts: s => NC_CFG[s].pts,
   title: p => p.img === undefined ? "Mosaïque de couleurs terminée" : "Dessin révélé",
-  won: p => { if (p.img === undefined) return ""; state.drawings[p.img] = 1; return `C’était ${NC_DRAWINGS[p.img][0]}. `; },
+  won: p => { if (p.img === undefined) return ""; state.drawings[p.img] = 1; return `Vous avez révélé ${NC_DRAWINGS[p.img][0]}. `; },
   info: s => s === NC_DRAW ? `Dessins déjà trouvés : ${NC_DRAWINGS.filter((_, i) => state.drawings[i]).length} sur ${NC_DRAWINGS.length}` : "",
 });
 LQ.register({

@@ -284,7 +284,7 @@ function checkBoucle() {
   bcEd = bcEd.map(v => v === 1 ? 1 : 0); renderBoucle();
   const pts = BC_PTS[n];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("boucle", n);
+  setBest("boucle", n, bcHints);
   save();
   const stars = !bcHints && !bcErrors ? 3 : bcHints <= 2 && bcErrors <= 1 ? 2 : 1;
   later(() => winGame("Boucle bouclée", `Grille ${n}×${n} terminée${bcHints ? `, avec ${bcHints} indice${bcHints > 1 ? "s" : ""}` : " sans indice"}. +${pts} points`, pts, stars), 600);
