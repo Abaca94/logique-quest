@@ -85,7 +85,7 @@ function answerVF(v) {
   if (ok) {
     vfGood++;
     addPoints(10); state.solved++;
-    if (!levelCfg()) setBest("vf", vfGood);
+    setBest("vf", vfGood);
     save();
     sfx("good");
     fb.className = "feedback show ok";

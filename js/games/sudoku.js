@@ -275,7 +275,7 @@ function checkSudoku() {
     const pts = SUD_PTS[sN];
     resumeClear("sudoku");
     addPoints(pts); state.solved++;
-    if (!levelCfg()) setBest("sudoku", pts);
+    setBest("sudoku", pts, sHints);
     save();
     // 3 étoiles : juste du premier coup et sans indice. 2 : au plus une erreur. 1 au-delà.
     const stars = sErrors === 0 && !sHints ? 3 : sErrors <= 1 ? 2 : 1;

@@ -292,7 +292,7 @@ function checkCages() {
   resumeClear("cages");
   const pts = CG_PTS[cgN];
   addPoints(pts); state.solved++;
-  if (!levelCfg()) setBest("cages", cgN);
+  setBest("cages", cgN, cgHints);
   save();
   const stars = cgErrors === 0 && !cgHints ? 3 : cgErrors <= 1 && cgHints <= 2 ? 2 : 1;
   later(() => winGame("Cages résolues", `Grille ${cgN}×${cgN} terminée${cgErrors ? ` après ${cgErrors} essai${cgErrors > 1 ? "s" : ""} raté${cgErrors > 1 ? "s" : ""}` : " sans faute"}${cgHints ? `, avec ${cgHints} indice${cgHints > 1 ? "s" : ""}` : ""}. +${pts} points`, pts, stars), 500);
