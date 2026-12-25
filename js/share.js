@@ -55,7 +55,7 @@ function dailyShareText(key) {
 function shareDaily(key) { shareText(dailyShareText(key || dayKey(new Date())), "Défi du jour"); }
 
 /* ---------- Transfert de progression ---------- */
-const TRANSFER_KEYS = ["score", "solved", "bestStreak", "best", "levels", "badges", "wins", "played", "daily", "bestDaily", "story", "activity", "seenRules"];
+const TRANSFER_KEYS = ["score", "solved", "bestStreak", "best", "levels", "badges", "wins", "played", "daily", "bestDaily", "story", "activity", "seenRules", "drawings"];
 
 function b64urlFromBytes(bytes) {
   let s = "";
@@ -100,7 +100,7 @@ function mergeProgress(src) {
   const num = v => (typeof v === "number" && isFinite(v) ? v : 0);
   const maxMap = (a, b) => { for (const k in b || {}) a[k] = Math.max(num(a[k]), num(b[k])); };
   for (const k of ["score", "solved", "bestStreak", "bestDaily"]) state[k] = Math.max(num(state[k]), num(src[k]));
-  for (const k of ["best", "levels", "wins", "played", "daily", "story", "activity"]) maxMap(state[k], src[k]);
+  for (const k of ["best", "levels", "wins", "played", "daily", "story", "activity", "drawings"]) maxMap(state[k], src[k]);
   for (const k in src.badges || {}) {
     const d = String(src.badges[k]);
     if (/^\d{4}-\d\d-\d\d$/.test(d) && (!state.badges[k] || d < state.badges[k])) state.badges[k] = d;

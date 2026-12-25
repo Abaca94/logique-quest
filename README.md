@@ -7,14 +7,14 @@ Jeu de logique, d’énigmes et de casse-tête pour adultes, pensé pour iPhone 
 Ouvrir `index.html` dans un navigateur, ou mettre le dossier en ligne (HTTPS) pour l’installer :
 Safari → *Partager* → *« Sur l’écran d’accueil »*. L’app se lance alors en plein écran et garde les scores.
 
-## Parcours (60 niveaux)
-6 chapitres de 10 niveaux (Premiers pas, Raisonnement, Expertise, Maîtrise, Virtuose, Nouveaux horizons) qui piochent dans les 14 jeux.
+## Parcours (80 niveaux)
+8 chapitres de 10 niveaux (Premiers pas, Raisonnement, Expertise, Maîtrise, Virtuose, Nouveaux horizons, Terres inconnues, Cabinet d’images) qui piochent dans les 22 jeux.
 Chaque niveau rapporte 1 à 3 étoiles selon des objectifs affichés avant de jouer.
-Le niveau suivant s’ouvre quand le précédent est validé ; les chapitres s’ouvrent à 18, 45, 70, 95 puis 115 étoiles.
+Le niveau suivant s’ouvre quand le précédent est validé ; les chapitres s’ouvrent à 18, 45, 70, 95, 115, 140 puis 165 étoiles.
 Le **profil** affiche le rang (7 rangs selon les étoiles), les statistiques et 19 badges.
 
 ## Défi du jour
-Chaque jour, un nouveau défi qui tourne entre les jeux (14 jours de rotation depuis le 1er décembre 2026, dont une grille de déduction générée). La grille est tirée d’une graine qui dépend
+Chaque jour, un nouveau défi qui tourne entre les jeux (19 jours de rotation depuis le 1er décembre 2026, 22 à partir du 1er janvier 2027 avec les variantes du nonogram). La grille est tirée d’une graine qui dépend
 de la date : tout le monde a le même défi le même jour. Première réussite du jour : +50 points.
 L’écran du défi montre la série de jours, la meilleure série et un calendrier du mois.
 
@@ -45,7 +45,7 @@ dans la nuit du 27 au 28 janvier 1505, sa reconstruction achevée en 1508, les a
 - **Statistiques** (Profil) : activité des 12 dernières semaines (jours joués, défis réussis), taux de parties gagnées,
   et un bilan par jeu (parties gagnées, record en jeu libre, étoiles du parcours).
 
-## Jeux libres (14)
+## Jeux libres (22)
 Chaque jeu reste jouable seul, avec le choix de la difficulté.
 | Jeu | Contenu |
 |---|---|
@@ -58,10 +58,14 @@ Chaque jeu reste jouable seul, avec le choix de la difficulté.
 | Mots mêlés | 8×8, 10×10, 12×12, mots cachés dans 8 directions (le mot est validé même si on glisse au-delà) |
 | Vrai ou faux | 50 affirmations avec explication (séries de 12 tirées au hasard) |
 | Nonogram | 5×5, 8×8, 10×10, grilles générées et toujours résolubles par déduction, sans deviner |
+| Nonogram couleurs | 5×5, 8×8, 10×10 en deux ou trois couleurs (chacune a aussi sa forme), et 16 dessins 10×10 à révéler |
+| Nonogram mystère | 5×5, 8×8, 10×10, environ 45 % des indices remplacés par « ? » (un bloc de longueur inconnue) |
+| Mosaïque | 6×6, 8×8, 10×10, 12×12, chaque nombre compte les cases noires du carré 3×3 qui l’entoure |
 | Kakuro | 6×6, 8×8, 10×10, grilles générées à solution unique |
 | Takuzu | 6×6, 8×8, 10×10, grilles binaires générées, toujours résolubles sans deviner |
 | Futoshiki | 4×4, 5×5, 6×6, carrés latins avec inégalités, solution unique |
 | Hashi | 7×7, 9×9, 11×11, archipels de 9 à 22 îles à relier, solution unique |
+| Cages de calcul, Étoiles, Boucle, Îles et canaux, Démineur | Cinq jeux de la v10, générés et toujours résolubles par étapes expliquées |
 | Code secret | 4 couleurs parmi 6, avec répétitions, ou 5 parmi 8 ; chaque couleur porte un chiffre |
 
 ## Organisation des fichiers
@@ -81,7 +85,7 @@ archive/              ancienne version en un seul fichier (v2.7)
 ```
 
 ### Ajouter un jeu
-Créer `js/games/monjeu.js` qui appelle `LQ.register({ id, title, desc, hue, init, screen })`,
+Créer `js/games/monjeu.js` qui appelle `LQ.register({ id, title, desc, hue, init, screen })` (`short` : titre court pour la barre du haut, facultatif),
 ajouter sa balise `<script>` dans `index.html` et son chemin dans la liste `ASSETS` de `sw.js`.
 Une icône peut être ajoutée dans `ICONS` (js/core.js) sous le même `id`.
 

@@ -29,6 +29,8 @@
   --accent: #d8a657;          /* laiton */
   --accent-soft: rgba(216, 166, 87, .14);
   --accent-ink: #1b1408;
+  --ink-red: #dd8a76;         /* nonogram couleurs */
+  --ink-green: #a3c99a;
   --cool: #8fb3ff;
   --good: #67c79f;
   --good-soft: rgba(103, 199, 159, .14);
@@ -565,6 +567,33 @@ td.ngc {
 td.ngc.sep-r { border-right: 2px solid var(--muted); }
 td.ngc.sep-b { border-bottom: 2px solid var(--muted); }
 td.ngc.on { background: var(--accent); }
+/* Variantes : couleurs (chacune avec sa forme), indices « ? », nombres dans la grille */
+.nv-clue.c1 { --ink: var(--accent); }
+.nv-clue.c2 { --ink: var(--ink-red); border-radius: 50% !important; }
+.nv-clue.c3 { --ink: var(--ink-green); border-radius: 50% 0 50% 0 !important; }
+.nv-board .nv-clue.c1, .nv-board .nv-clue.c2, .nv-board .nv-clue.c3 { background: var(--ink); color: var(--accent-ink); width: 18px; height: 18px; line-height: 18px; border-radius: 4px; font-size: 13px; font-weight: 700; text-align: center; }
+.nv-board .ng-colclue .nv-clue[class*=" c"] { margin: 2px auto 0; }
+.nv-board .ng-rowclue .nv-clue[class*=" c"] { margin-left: 2px; }
+.nv-board th.ok:has(.nv-clue[class*=" c"]) { opacity: .4; }
+.nv-board th.hint-why { border-radius: 6px; opacity: 1; }
+.nv-board .nv-q { color: #f0c87f; font-weight: 700; }
+.nv-seg .seg-btn[hidden] { display: none; }
+.nv-seg .ng-sw.nv-clue { background: var(--ink); border-color: var(--ink); }
+#nonomystere-modes .ng-sw.fill, #mosaique-modes .ng-sw.fill { background: currentColor; border-color: currentColor; }
+td.ngc.on.c2 { background: var(--ink-red); }
+td.ngc.on.c3 { background: var(--ink-green); }
+td.ngc.on.c2::after, td.ngc.on.c3::after { content: ""; position: absolute; inset: 28%; background: rgba(27, 20, 8, .2); border-radius: 50%; }
+td.ngc.on.c3::after { border-radius: 50% 0 50% 0; }
+#mosaique-board td.ngc { text-align: center; vertical-align: middle; font-size: calc(var(--ngc) * .5); font-variant-numeric: lining-nums; }
+#mosaique-board td.ngc b { font-weight: 600; }
+#mosaique-board td.ngc.on { color: var(--accent-ink); }
+#mosaique-board td.ngc.x { background: var(--bg); }
+#mosaique-board td.ngc.ok b { opacity: .45; }
+#mosaique-board td.ngc.x:has(b)::after { inset: 2px 3px auto auto; font-size: calc(var(--ngc) * .24); line-height: 1; }
+.nv-board.reveal td.ngc { box-shadow: none; border-color: transparent; }
+.nv-board.reveal td.ngc::after { display: none; }
+.nv-cell:focus-visible { outline: 3px solid #f6d79c; outline-offset: -3px; }
+@media (max-width: 420px) { .nv-seg .seg-btn { padding: 6px 9px; } }
 td.ngc.x::after { content: "✕"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: calc(var(--ngc, 40px) * .42); }
 
 /* ===== Kakuro ===== */

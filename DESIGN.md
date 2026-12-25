@@ -20,6 +20,7 @@ Ce document fixe les règles de design de l'app pour que chaque nouveau jeu ou �
 | `--accent` | `#d8a657` | Laiton : action principale, sélection, étoiles |
 | `--accent-soft` | laiton à 14 % | Fond d'un élément actif |
 | `--cool` | `#8fb3ff` | Suites de nombres, informations neutres |
+| `--ink-red` / `--ink-green` | `#dd8a76` / `#a3c99a` | Couleurs de case du nonogram couleurs, avec le laiton ; chacune a aussi sa forme (rond, feuille) |
 | `--good` / `--bad` | `#67c79f` / `#e5707a` | Réussite / erreur, toujours accompagnés d'un texte ou d'une icône |
 
 Chaque jeu a une teinte (`hue` dans `LQ.register`), utilisée seulement pour son icône et ses reflets, jamais pour du texte courant.
